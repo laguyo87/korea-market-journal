@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>한국 증시 아침 브리핑 일지</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   /* ============ 디자인 토큰 ============ */
   :root{
@@ -253,6 +255,152 @@
     .date-badge{border-right:none;padding-right:0}
     .headline{flex-basis:100%;order:5}
     .idx .val{font-size:20px}
+  }
+
+  /* ==================================================================
+     디자인 개선 레이어 (2026-12-05) — 위 기본 스타일을 덮어씀.
+     구조·클래스·자동 갱신용 표식 주석은 그대로 두고 모양만 바꿈.
+     되돌리려면 이 블록만 지우면 됨.
+     ================================================================== */
+  :root{
+    --bg-0:#090c13; --bg-1:#0c1018;
+    --panel:#11161f; --panel-solid:#11161f; --panel-2:#171e2a; --panel-3:#1d2533;
+    --border:rgba(148,163,184,.11); --border-strong:rgba(148,163,184,.22);
+    --txt:#e9eef6; --sub:#a6b3c7; --mut:#6e7c92;
+    --up:#ff6672; --up-bg:rgba(255,102,114,.10); --up-bd:rgba(255,102,114,.30);
+    --down:#5ea5ff; --down-bg:rgba(94,165,255,.10); --down-bd:rgba(94,165,255,.30);
+    --accent:#f4c35a; --accent-2:#8f9bff;
+    --hdr-bg:rgba(9,12,19,.82);
+    --shadow:0 1px 0 rgba(255,255,255,.025) inset, 0 14px 36px -22px rgba(0,0,0,.85);
+  }
+  html[data-theme="light"]{
+    --bg-0:#eef1f6; --bg-1:#f5f7fb;
+    --panel:#ffffff; --panel-solid:#ffffff; --panel-2:#f4f6fa; --panel-3:#eceff5;
+    --border:rgba(15,23,42,.09); --border-strong:rgba(15,23,42,.17);
+    --txt:#0f172a; --sub:#475569; --mut:#8390a3;
+    --up:#e5323d; --up-bg:rgba(229,50,61,.07); --up-bd:rgba(229,50,61,.25);
+    --down:#1f6fe0; --down-bg:rgba(31,111,224,.07); --down-bd:rgba(31,111,224,.25);
+    --accent:#b7801a; --accent-2:#4f5bd5;
+    --hdr-bg:rgba(245,247,251,.86);
+    --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 28px -18px rgba(15,23,42,.22);
+  }
+  body{
+    font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif;
+    letter-spacing:-.1px;
+    background:
+      radial-gradient(900px 420px at 50% -180px, rgba(143,155,255,.12), transparent 70%),
+      linear-gradient(180deg,var(--bg-0),var(--bg-1));
+    background-attachment:fixed;
+  }
+  html[data-theme="light"] body{background:radial-gradient(900px 420px at 50% -180px, rgba(79,91,213,.08), transparent 70%),linear-gradient(180deg,var(--bg-0),var(--bg-1));background-attachment:fixed}
+  .wrap{max-width:1000px;padding:0 20px 90px}
+
+  /* 헤더: 뒤 내용이 비치지 않는 반투명 바 */
+  header.top{
+    margin:0 -20px 10px;padding:14px 20px;
+    background:var(--hdr-bg);border-bottom:1px solid var(--border);
+    backdrop-filter:saturate(170%) blur(18px);-webkit-backdrop-filter:saturate(170%) blur(18px);
+  }
+  .logo{width:42px;height:42px;border-radius:13px;font-size:21px;background:linear-gradient(145deg,rgba(244,195,90,.22),rgba(143,155,255,.22));box-shadow:inset 0 0 0 1px var(--border-strong)}
+  .brand h1{font-size:20px;letter-spacing:-.6px}
+  .brand .sub{font-size:12px;letter-spacing:0}
+  .live,.tbtn{background:var(--panel-2)}
+
+  /* 고지·개장 전망 */
+  .disclaimer{background:transparent;border-style:dashed;font-size:12px;padding:9px 14px;margin:16px 0 22px}
+  .outlook{background:var(--panel);border-radius:20px;padding:18px 22px 16px 24px;box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .outlook::before{width:4px}
+  .ol-t{font-size:16px}
+  .ol-gauge{height:24px;border-radius:999px}
+  .ol-fill{border-radius:999px}
+  .ol-basis{font-size:13px;line-height:1.7;color:var(--sub)}
+
+  /* 날짜 바로가기 */
+  nav.toc{margin:6px 0 26px}
+  nav.toc a{background:var(--panel);font-size:13px;padding:7px 14px}
+  nav.toc #tocRecent a:first-child{color:var(--accent);border-color:var(--up-bd);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+  .cal-toggle{background:var(--panel)}
+  .cal-pop{background:var(--panel)}
+
+  /* 날짜 카드 */
+  details.day{
+    background:var(--panel);border-radius:20px;margin:0 0 16px;box-shadow:var(--shadow);
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  details.day::before{width:4px;opacity:0;transition:opacity .2s}
+  details.day[open]::before{opacity:1}
+  details.day:hover{border-color:var(--border-strong)}
+  details.day>summary{padding:16px 20px 16px 18px;gap:14px;align-items:flex-start}
+  .chev{margin-top:12px}
+  .date-badge{
+    border-right:none;padding:8px 12px;margin-right:0;min-width:70px;align-items:center;text-align:center;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:14px;
+  }
+  details.day[open] .date-badge{border-color:color-mix(in srgb,var(--accent) 40%,var(--border))}
+  .date-badge .d{font-size:18px}
+  .date-badge .w{font-size:11px;margin-top:2px}
+  .headline{
+    font-size:13.5px;line-height:1.65;color:var(--sub);font-weight:500;align-self:center;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .headline b{color:var(--txt);font-weight:700}
+  .sum-chips{align-self:center;margin-left:auto}
+  /* 펼치면 한 줄 요약을 날짜 아래 '핵심 요약' 상자로 전체 표시 */
+  details.day[open] .headline{
+    display:block;overflow:visible;order:10;flex-basis:100%;
+    margin:2px 0 0 36px;padding:13px 16px;font-size:14px;line-height:1.75;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:14px;
+  }
+  details.day[open] .sum-chips{order:5}
+  .mini{border-radius:999px;padding:5px 11px;font-size:12.5px}
+
+  .body{padding:4px 22px 24px 22px}
+  section.block{padding:20px 0 18px;border-top:1px solid var(--border)}
+  section.block:first-child{border-top-color:transparent}
+  section.block h3{font-size:15.5px;margin:0 0 14px;letter-spacing:-.3px}
+  section.block h3 .k{border-radius:999px;padding:2px 10px;font-weight:600}
+
+  /* 지수 타일: 흐린 원 대신 위쪽 색 띠와 은은한 색 */
+  .idx-grid{gap:12px;margin-bottom:8px}
+  .idx{background:var(--panel-2);border-radius:15px;padding:14px 16px 13px;box-shadow:inset 0 2px 0 var(--border-strong)}
+  .idx::after{display:none}
+  .idx.up{background:linear-gradient(180deg,var(--up-bg),transparent 75%),var(--panel-2);box-shadow:inset 0 2px 0 var(--up)}
+  .idx.down{background:linear-gradient(180deg,var(--down-bg),transparent 75%),var(--panel-2);box-shadow:inset 0 2px 0 var(--down)}
+  .idx .nm{font-size:12.5px;font-weight:600}
+  .idx .val{font-size:24px;letter-spacing:-.8px;margin-top:2px}
+  .chg-row{font-size:13px}
+
+  /* 수급 타일 */
+  .flow{gap:12px}
+  .flow .f{background:var(--panel-2);border-radius:14px;padding:12px 15px;border-left:3px solid var(--border-strong)}
+  .flow .f.buy{border-left-color:var(--up)}
+  .flow .f.sell{border-left-color:var(--down)}
+  .flow .f .amt{font-size:18px}
+
+  /* 종목 칩 */
+  .stocks{gap:8px;margin:14px 0 4px}
+  .stk{border-radius:999px;padding:6px 13px;background:var(--panel-2)}
+
+  /* 본문 메모 */
+  ul.notes{margin:14px 0 0}
+  ul.notes li{font-size:14px;line-height:1.78;margin:10px 0;padding-left:18px}
+  ul.notes li::before{top:11px;left:2px;width:6px;height:6px;opacity:.9}
+  .kv{font-size:14px;line-height:1.75}
+
+  footer.bot{border-top-style:dashed}
+
+  @media (max-width:640px){
+    .wrap{padding:0 14px 70px}
+    header.top{margin:0 -14px 8px;padding:12px 14px}
+    .brand .sub{display:none}
+    .top-inner{flex-wrap:nowrap}
+    .live{display:none}
+    details.day>summary{padding:14px 14px;gap:10px}
+    .chev{display:none}
+    .headline{flex-basis:100%;order:10}
+    details.day[open] .headline{margin-left:0}
+    .body{padding:2px 14px 18px}
+    .idx .val{font-size:21px}
   }
 </style>
 </head>
