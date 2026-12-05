@@ -1,0 +1,66 @@
+# 열흘 지난 날짜 카드와 바로가기 링크를 자동으로 지움
+# - index.html 이 main 에 올라올 때마다(매일 아침 자동 업데이트 직후) 실행
+# - 평일 08:40(한국시간)에 한 번 더 확인, Actions 탭에서 수동 실행도 가능
+# - 남기는 기간: KEEP_DAYS (기본 10일, 한국시간 오늘 기준). 가장 최근 카드 1개는 항상 남김
+# - 지울 게 없으면 커밋하지 않음. 이 워크플로가 만든 커밋은 다시 이 워크플로를 실행하지 않음 (GITHUB_TOKEN)
+name: prune-old-entries
+on:
+  push:
+    branches: [main]
+    paths: [index.html]
+  schedule:
+    - cron: '40 23 * * 0-4'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: prune-old-entries
+  cancel-in-progress: false
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    env:
+      KEEP_DAYS: '10'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove day cards older than KEEP_DAYS (KST)
+        run: |
+          python3 - index.html <<'PY'
+          # 열흘 지난 날짜 카드와 바로가기 링크를 index.html 에서 지움 (한국시간 기준)
+          # - 날짜 카드: <details class="day" ... id="d-YYYY-MM-DD"> ... </details> (안쪽에 details 가 있어도 짝을 맞춰 찾음)
+          # - 바로가기: <a href="#d-YYYY-MM-DD">...</a> 한 줄
+          # - 안전장치: 가장 최근 카드 1개는 항상 남김 (오래 업데이트가 없어도 빈 페이지가 되지 않게)
+          import os, re, sys, datetime
+          KEEP_DAYS = int(os.environ.get('KEEP_DAYS', '10'))
+          path = sys.argv[1] if len(sys.argv) > 1 else 'index.html'
+          today = os.environ.get('TODAY') or (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).date().isoformat()
+          cut = (datetime.date.fromisoformat(today) - datetime.timedelta(days=KEEP_DAYS)).isoformat()  # 이 날짜부터 남김
+          s = open(path, encoding='utf-8').read()
+          start_re = re.compile(r'<details class="day"[^>]*\bid="d-(\d{4}-\d\d-\d\d)"[^>]*>')
+          tag_re = re.compile(r'<details\b|</details>')
+          cards = []
+          for m in start_re.finditer(s):
+              depth, end = 0, None
+              for t in tag_re.finditer(s, m.start()):
+                  depth += 1 if t.group(0) != '</details>' else -1
+                  if depth == 0: end = t.end(); break
+              if end is None: sys.exit(f'unclosed card {m.group(1)}')
+              ls = s.rfind('\n', 0, m.start()) + 1          # 줄 앞 들여쓰기까지
+              le = end + 1 if s[end:end + 1] == '\n' else end  # 뒤 줄바꿈까지
+              cards.append((m.group(1), ls, le))
+          if not cards: sys.exit('no day cards found')
+          newest = max(d for d, _, _ in cards)
+          drop = sorted({d for d, _, _ in cards if d < cut and d != newest})
+          for d, ls, le in sorted(cards, key=lambda c: -c[1]):  # 뒤에서부터 지워야 위치가 안 밀림
+              if d in drop: s = s[:ls] + s[le:]
+          s = re.sub(r'[ \t]*<a href="#d-(\d{4}-\d\d-\d\d)">[^<\n]*</a>[ \t]*\n', lambda m: '' if m.group(1) in drop else m.group(0), s)
+          open(path, 'w', encoding='utf-8').write(s)
+          print(f'today {today} (KST), keep from {cut}: removed {len(drop)} of {len(cards)} cards' + (f' ({drop[0]} ~ {drop[-1]})' if drop else ''))
+          PY
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet; then echo "nothing to prune"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "prune: remove entries older than ${KEEP_DAYS} days"
+          git push
